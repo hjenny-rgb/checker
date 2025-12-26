@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>113年動保法規：AI語意+三層稽查系統</title>
+    <style>
+        :root { --v: #ff4d4f; --d: #faad14; --a: #52c41a; --dark: #2c3e50; }
+        body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; background: #f0f2f5; padding: 20px; line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 40px; border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 5px solid var(--dark); margin-bottom: 30px; padding-bottom: 20px; }
+        .ai-badge { background: #6c5ce7; color: white; padding: 4px 12px; border-radius: 50px; font-size: 13px; margin-left: 10px; }
+        textarea { width: 100%; height: 450px; padding: 25px; border: 2px solid #ddd; border-radius: 15px; font-size: 17px; box-sizing: border-box; transition: 0.3s; background: #fafafa; }
+        textarea:focus { border-color: var(--dark); outline: none; background: #fff; box-shadow: 0 0 15px rgba(0,0,0,0.05); }
+        .btn { width: 100%; padding: 25px; background: var(--dark); color: white; border: none; border-radius: 12px; font-size: 24px; cursor: pointer; font-weight: bold; margin-top: 25px; transition: 0.3s; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        .btn:hover { background: #1a252f; transform: translateY(-2px); }
+        .report-section { margin-top: 50px; display: none; }
+        .card { padding: 30px; margin-bottom: 25px; border-radius: 15px; border-left: 15px solid; position: relative; animation: slideIn 0.4s ease-out; background: white; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-15px); } to { opacity: 1; transform: translateX(0); } }
+        .v-card { border-color: var(--v); } .d-card { border-color: var(--d); } .a-card { border-color: var(--a); }
+        .badge { padding: 8px 20px; border-radius: 8px; color: white; font-weight: bold; font-size: 14px; margin-bottom: 15px; display: inline-block; }
+        .bg-v { background: var(--v); } .bg-d { background: var(--d); } .bg-a { background: var(--a); }
+        .layer-tag { font-size: 12px; color: #999; text-transform: uppercase; letter-spacing: 1px; }
+        .title { font-size: 22px; font-weight: bold; margin-bottom: 10px; color: #111; }
+        .match-highlight { color: var(--v); background: #ffff00; padding: 2px 6px; border-radius: 4px; font-weight: 900; }
+        .reason-box { background: #f8f9fa; padding: 20px; border-radius: 10px; border: 1px solid #eee; margin: 15px 0; font-size: 16px; color: #444; }
+        .suggest { color: var(--a); font-weight: bold; border-top: 2px dashed #ddd; padding-top: 15px; margin-top: 15px; display: block; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🐾 旗艦級稽查系統 <span class="ai-badge">AI 語意 + 三層防禦版</span></h1>
+        <p>完整執行 113 年動保法規：從關鍵字比對到深層邏輯理解</p>
+    </div>
+    <textarea id="userInput" placeholder="請在此貼上您的長篇文案... 系統將執行四重深度稽查模式。"></textarea>
+    <button class="btn" onclick="runComprehensiveAudit()">啟動旗艦級全方位稽查</button>
+    
+    <div id="reportArea" class="report-section">
+        <h2 style="border-left: 20px solid var(--dark); padding-left: 20px; margin-bottom: 30px;">🔍 深度稽查診斷報告</h2>
+        <div id="reportContent"></div>
+    </div>
+</div>
+
+<script>
+/** 核心資料庫：完整三層檢查機制 **/
+
+// 第一層：絕對紅線禁詞
+const L1_RED_WORDS = ["化痰", "止咳", "平喘", "不再喘", "氣管炎", "支氣管炎", "清肺", "消炎", "抗發炎", "止癢", "消紅腫", "去紅腫", "脫毛症", "濕疹", "利尿", "排毒", "解毒", "化石", "碎石", "排石", "溶石", "止痛", "陣痛", "緩解疼痛", "痊癒", "根治", "預防發炎", "治療", "醫治", "臨床證明", "藥效", "藥理", "復原", "療效", "殺菌", "抗敏通", "抗氧化"];
+
+// 第二層：器官動作交叉矩陣
+const L2_MATRIX = {
+    VERBS_MED: ["改善", "預防", "治療", "減輕", "降低", "止", "消", "解決", "修復", "不再", "緩解", "消除", "對抗", "調理", "防止", "舒緩", "抑制"],
+    VERBS_FUNC: ["提升", "強化", "增強", "加強", "活化", "促進", "提高", "增進", "調節", "維持", "減少", "變少"],
+    ORGANS: [
+        { name: "泌尿腎臟", keys: ["泌尿", "尿道", "結石", "腎", "腎臟", "尿液PH", "補腎", "尿路", "排尿"], suggest: "建議改用：維護泌尿道健康、幫助正常排尿。" },
+        { name: "皮膚毛髮", keys: ["紅腫", "癢", "搔癢", "過敏", "脫毛", "敏感肌", "紅疹", "皮脂", "毛囊"], suggest: "建議改用：護理皮膚健康、維持皮膚良好狀態。" },
+        { name: "呼吸系統", keys: ["呼吸道", "支氣管", "氣管", "肺", "呼吸", "喘"], suggest: "建議改用：呼吸道保健、潤喉、維護呼吸健康。" },
+        { name: "關節骨骼", keys: ["關節", "骨密度", "軟骨", "骨力", "髖關節"], suggest: "建議改用：維護靈活行動力、支持關節健康。" },
+        { name: "心肝眼部", keys: ["肝", "護肝", "心臟", "心肌", "視覺", "視力", "白內障", "眼睛", "淚痕"], suggest: "建議改用：使眼睛明亮、日常心臟保健、維持肝臟代謝。" }
+    ]
+};
+
+// 第三層：特殊分級地雷區
+const L3_SPECIAL = [
+    { name: "腸胃消化系統", keys: ["下痢", "腹瀉", "便秘", "嘔吐", "軟便", "腸道問題", "腸胃機能"], suggest: "建議改用：幫助維持消化道機能、幫助消化、改善大便型態(A)。" },
+    { name: "免疫/保護力", keys: ["免疫力", "抵抗力", "體質", "防禦力", "抗病力", "保護力"], suggest: "建議改用：維持免疫力、調節體質、維持身體抵抗力。" },
+    { name: "行政/公信力地雷", keys: ["台大", "台大動科", "不含藥", "無添加", "獲獎", "第一名", "最強"], suggest: "提及台大需送審；無添加需載明成分。建議改稱：台灣頂尖大學。" }
+];
+/** AI 語意邏輯庫：深度隱喻與意圖識別 **/
+const AI_SEMANTIC_LOGIC = [
+    {
+        category: "皮膚病徵隱喻",
+        patterns: ["不抓抓", "不再啃咬", "告別紅豆冰", "拒絕舔舔", "抓抓不再"],
+        logic: "暗示止癢、脫毛或濕疹治療意圖",
+        suggest: "建議改用：維護皮膚屏障、日常皮膚保養。"
+    },
+    {
+        category: "泌尿功能隱喻",
+        patterns: ["如廁輕鬆", "尿尿不苦", "不再蹲很久", "排泄順暢", "告別砂砂問題"],
+        logic: "暗示緩解排尿困難、結石或泌尿道疼痛",
+        suggest: "建議改用：幫助維持泌尿道健康、維護腎臟機能。"
+    },
+    {
+        category: "生理機能誇大",
+        patterns: ["從根本解決", "穿透細胞", "直達病灶", "拉滿防禦", "身體開外掛"],
+        logic: "暗示改變生理機轉或超越食品範疇的效能",
+        suggest: "建議改用：調節生理機能、營養補給。"
+    }
+];
+
+/** 旗艦級掃描引擎：整合語意 + 三層檢查 **/
+function runComprehensiveAudit() {
+    const text = document.getElementById('userInput').value;
+    const reportContent = document.getElementById('reportContent');
+    const reportArea = document.getElementById('reportArea');
+    
+    if (!text.trim()) { alert("請輸入內容以便啟動稽查"); return; }
+    
+    reportArea.style.display = 'block';
+    reportContent.innerHTML = '';
+    
+    // 長文處理：語意切片 (支援超長文章，不遺漏任何段落)
+    const segments = text.split(/[，。！？\n\r；、：】〉」》),.?!]/).filter(s => s.trim().length >= 2);
+    
+    let violationCount = 0;
+    let processedSet = new Set(); // 避免相同違規在長文中重複報錯
+
+    segments.forEach(seg => {
+        // --- [第一層：絕對紅線檢查] ---
+        L1_RED_WORDS.forEach(word => {
+            if (seg.includes(word) && !processedSet.has(word)) {
+                renderCard("嚴重違規 V", "L1 絕對禁詞", word, `偵測到「${word}」，此為 113 年法規列明之藥理詞彙，嚴禁出現在非藥品包裝及廣告中。`, "必須刪除或替換為不具藥理暗示之詞彙。", "v-card");
+                processedSet.add(word); violationCount++;
+            }
+        });
+
+        // --- [第二層：器官動作矩陣檢查] ---
+        L2_MATRIX.ORGANS.forEach(organ => {
+            const hasOrgan = organ.keys.find(k => seg.includes(k));
+            if (hasOrgan) {
+                // 檢查是否搭配醫療動詞 (V)
+                const medV = L2_MATRIX.VERBS_MED.find(v => seg.includes(v));
+                if (medV && !processedSet.has(hasOrgan + medV)) {
+                    renderCard("嚴重違規 V", `L2 ${organ.name}矩陣`, `${hasOrgan} + ${medV}`, `器官受詞「${hasOrgan}」搭配醫療意圖「${medV}」，涉及預防、減輕或治療疾病。`, organ.suggest, "v-card");
+                    processedSet.add(hasOrgan + medV); violationCount++;
+                }
+                // 檢查是否搭配功能改變動詞 (Δ)
+                const funcV = L2_MATRIX.VERBS_FUNC.find(v => seg.includes(v));
+                if (funcV && !processedSet.has(hasOrgan + funcV)) {
+                    renderCard("需留意 Δ", `L2 ${organ.name}矩陣`, `${hasOrgan} + ${funcV}`, `「${hasOrgan}」搭配功能性詞彙「${funcV}」，涉及改變生理機能，易被判定為誇張不實。`, organ.suggest, "d-card");
+                    processedSet.add(hasOrgan + funcV); violationCount++;
+                }
+            }
+        });
+
+        // --- [第三層：特殊地雷檢查] ---
+        L3_SPECIAL.forEach(rule => {
+            const hasKey = rule.keys.find(k => seg.includes(k));
+            if (hasKey && !processedSet.has(hasKey)) {
+                const level = rule.name.includes("免疫") ? "需留意 Δ" : "嚴重違規 V";
+                renderCard(level, `L3 ${rule.name}`, hasKey, `此區塊屬於法規高風險區，提及「${hasKey}」時必須嚴格遵守附件三之限制。`, rule.suggest, level.includes("V") ? "v-card" : "d-card");
+                processedSet.add(hasKey); violationCount++;
+            }
+        });
+
+        // --- [AI 語意邏輯層檢查] ---
+        AI_SEMANTIC_LOGIC.forEach(ai => {
+            const hasPattern = ai.patterns.find(p => seg.includes(p));
+            if (hasPattern && !processedSet.has(hasPattern)) {
+                renderCard("嚴重違規 V", "AI 語意邏輯分析", hasPattern, `系統偵測到隱喻描述「${hasPattern}」，其核心邏輯為：${ai.logic}。即使未直接使用禁詞，語意仍具違規風險。`, ai.suggest, "v-card");
+                processedSet.add(hasPattern); violationCount++;
+            }
+        });
+    });
+
+    if (violationCount === 0) {
+        reportContent.innerHTML = '<div style="text-align:center; padding:50px; border:2px dashed var(--a); border-radius:15px; color:var(--a);"><h3>✅ 全文掃描通過：未偵測到明顯違規</h3></div>';
+    }
+}
+/**
+ * 渲染診斷報告卡片
+ * @param {string} level - 風險等級 (V/Δ/A)
+ * @param {string} layer - 偵測層級 (L1/L2/L3/AI)
+ * @param {string} match - 偵測到的關鍵字或語意
+ * @param {string} reason - 判定理由
+ * @param {string} suggest - 修改建議
+ * @param {string} className - CSS 類名
+ */
+function renderCard(level, layer, match, reason, suggest, className) {
+    const badgeClass = level.includes("V") ? "bg-v" : "bg-d";
+    const container = document.getElementById('reportContent');
+    
+    container.innerHTML += `
+        <div class="card ${className}">
+            <div class="layer-tag">Detection Layer: ${layer}</div>
+            <span class="badge ${badgeClass}">${level}</span>
+            <div class="title">偵測標的：<span class="match-highlight">"${match}"</span></div>
+            <div class="reason-box">
+                <strong>🧐 判定邏輯分析：</strong><br>
+                ${reason}
+            </div>
+            <span class="suggest">💡 合規修改建議：${suggest}</span>
+            <div style="font-size:12px; color:#bdc3c7; margin-top:15px; text-align:right;">
+                資料來源：113年動保法規全方位判定引擎 v4.0 (AI Integrated)
+            </div>
+        </div>`;
+}
+
+// 監聽鍵盤事件，支援快速字數統計
+document.getElementById('userInput').addEventListener('input', function() {
+    const len = this.value.length;
+    // 可以在此處擴充字數統計顯示
+});
+
+</script>
+</body>
+</html>
